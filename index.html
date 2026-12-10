@@ -338,6 +338,8 @@ table.predtable tr.valor-emergente td:first-child { box-shadow: inset 3px 0 0 va
 table.predtable td.num-good { color: var(--green); font-weight: 600; background: var(--green-bg); }
 table.predtable td.num-warn { color: var(--yellow); font-weight: 600; background: var(--yellow-bg); }
 table.predtable td.num-bad { color: var(--red); font-weight: 600; background: var(--red-bg); }
+table.predtable td.cuota-real { color: var(--blue); font-weight: 700; background: var(--blue-bg); }
+table.predtable th.th-cuota-real { color: var(--blue); }
 table.predtable th:first-child, table.predtable td:first-child {
   position: sticky; left: 0; z-index: 2; background: var(--bg-card);
   box-shadow: 2px 0 4px -2px rgba(0,0,0,.5);
@@ -595,7 +597,7 @@ table.glos-table tr:nth-child(even) td { background: var(--bg-panel); }
     <span class="st-label">Filosofía de valor:</span>
     <span class="st-phrase">No buscamos más pronósticos. Buscamos mejores decisiones respaldadas por evidencia.</span>
     <span class="st-sub">No es suficiente con que algo sea probable — tiene que ser más probable de lo que la cuota implica.</span>
-    <span class="hero-generated" id="statGenerado">Generado 10/12/2026 16:01</span>
+    <span class="hero-generated" id="statGenerado">Generado 10/12/2026 16:10</span>
   </div>
   <div class="topbar-right">
     <button type="button" class="auth-trigger-btn" id="authTriggerBtn">🔑 Iniciar sesión / Prueba gratis</button>
@@ -914,26 +916,30 @@ prob_implicita = 1 / cuota</code></pre>
 <tr><td>Copa Sudam grupos</td><td>Todos</td><td>Umbral 75%</td></tr>
 <tr><td>Tarjetas (base)</td><td>Over X.5</td><td>−10 pts</td></tr>
 <tr><td>Remates Portería (base)</td><td>Over X.5</td><td>−5 pts</td></tr>
+<tr><td>Corners — sin respaldo estadístico confirmado (ver &quot;Fiabilidad Real por Mercado&quot;)</td><td>Cualquiera</td><td>Umbral subido a 75% (2026-12-07)</td></tr>
+<tr><td>2.5 Goles — quiebre real de calibración en 70–74%</td><td>Over/Under 2.5</td><td>Umbral subido a 75% (2026-12-10)</td></tr>
 <tr><td>Local con delantero principal duda + rival sin objetivos</td><td>1X2 Local</td><td>−10 pts</td></tr>
 <tr><td>Local con objetivo asegurado + visitante a 3 pts del descenso</td><td>1X2 Local</td><td>−15 pts</td></tr>
 </tbody></table></div>
 <p><b>Cómo se distingue una señal real de un espejismo de muestra chica — caso Premier League:</b> al auditar el historial completo por bucket de confianza declarada (65–69%, 70–74%, etc.), Premier League mostró un acierto real muy por debajo de lo esperado en esos dos buckets (50–54%, vs ~67–72% esperado) mientras Bundesliga y Championship —mismo grupo de calibración— calibraban con normalidad. Antes de convertir esto en un ajuste de puntos, el modelo lo puso a prueba contra ~5.000 partidos históricos de las 3 ligas (<code>football-data.co.uk</code>), comparando el rendimiento real del favorito en la misma banda de fuerza de mercado (probabilidad implícita de la cuota de cierre). Resultado: las 3 ligas rinden prácticamente igual en esa banda — no hay nada estructuralmente distinto en Premier League. Conclusión: el hallazgo original es, con alta probabilidad, ruido de una muestra todavía chica (n=28–35 predicciones), no un rasgo real de la liga — se mantiene como zona de vigilancia (sin penalización de puntos) hasta acumular más casos. Este es el mismo principio de gobernanza de la Capa 3 del IC (ver arriba): ninguna regla se activa con puntos completos hasta confirmarse con evidencia, y aquí la evidencia de un dataset histórico grande pesa más que un patrón llamativo en una muestra pequeña.</p>
 <hr>
 <h2>Fiabilidad Real por Mercado</h2>
-<p><b>Qué es:</b> auditoría de calibración (ver sección &quot;Calibración&quot; arriba), aplicada <b>mercado por mercado</b> en vez de agregada — porque un IC agregado bien calibrado puede esconder mercados individuales donde la confianza declarada no significa nada. Hecha sobre 4.571 predicciones evaluadas (auditoría 2026-10-06, <code>tools/audit_bruto_mercados.py</code>).</p>
+<p><b>Qué es:</b> auditoría de calibración (ver sección &quot;Calibración&quot; arriba), aplicada <b>mercado por mercado</b> en vez de agregada — porque un IC agregado bien calibrado puede esconder mercados individuales donde la confianza declarada no significa nada. Hecha sobre 4.571 predicciones evaluadas (auditoría 2026-10-06, <code>tools/audits/audit_bruto_mercados.py</code>); la fila de Corners/Tarjetas/Remates Portería se actualizó el 2026-12-07 con una auditoría específica de n=527 (ver detalle más abajo).</p>
 <div style="overflow-x:auto"><table class="glos-table"><thead><tr>
 <th>Mercado</th><th>¿La confianza declarada predice el acierto real?</th><th>Etiqueta en el reporte</th>
 </tr></thead><tbody>
 <tr><td>1X2</td><td>Sí — sube de 42.6% (IC&lt;65%) a 80.4% (IC 80+%, n=46)</td><td>—</td></tr>
 <tr><td>Doble Chance</td><td>Sí, con claridad — de 57.1% a 89.2% (n=223)</td><td>—</td></tr>
 <tr><td>1.5 Goles</td><td>Sí, con claridad — de 55.7% a 83.7% (n=86–131)</td><td>—</td></tr>
-<tr><td>2.5 Goles</td><td>Parcial — sube bien hasta un punto, pero el rango 70–79% de confianza acierta apenas 50–53% (coincidencia con la cuota, no ventaja); solo el extremo 80+% (n=22) recupera calibración fuerte (86.4%)</td><td>— (confiar más en el extremo alto que en el rango medio)</td></tr>
+<tr><td>2.5 Goles</td><td>Parcial — sube bien hasta un punto, pero el rango 70–74% acierta muy por debajo de lo esperado; recién el extremo 80+% recupera calibración fuerte. Piso de inclusión subido a <b>75%</b> el 2026-12-10 tras simular el ROI real por umbral y confirmar el quiebre en ese punto exacto, de forma transversal a 10+ ligas (no un caso aislado)</td><td>— (piso 75%, no 65%)</td></tr>
 <tr><td><b>BTTS</b></td><td><b>No — plano entre 50.0% y 57.4% sin importar si el IC declarado es &lt;65% o 80+%</b></td><td><b>(NO Recomendado)</b></td></tr>
-<tr><td>Corners / Tarjetas / Remates Portería</td><td><b>Primera lectura real disponible, muestra todavía chica (n=132, auditoría 19/10/2026) — y con un patrón que pide cautela, no confirmación:</b> el bucket 70–74% calibra peor que el bucket &lt;65%, el patrón opuesto al esperado</td><td><b>(Sin Verificar)</b> <i>(se mantiene hasta tener ~400 casos)</i></td></tr>
+<tr><td><b>Corners</b></td><td><b>No — auditoría final (n=527, 2026-12-07) probó 8 variantes distintas (bucket de IC, dirección Over/Under, gap a la línea, nivel de std, gap+std combinado, rol separado, Neto real contra cuota, H2H específico entre los 2 equipos) y ninguna mostró respaldo estadístico real.</b> Piso de inclusión subido a <b>75%</b> el mismo día — no porque 75% calibre mejor que 65%, sino para exigir el mayor margen de seguridad posible mientras no exista ninguna señal confiable</td><td><b>(NO Recomendado)</b>, tratar igual que BTTS</td></tr>
+<tr><td><b>Tarjetas</b></td><td>Señal moderada detectada vía <b>H2H combinado</b> entre los 2 equipos (correlación 0.22) — el extremo superior de la distribución sí se separa del resto, pero <b>todavía no implementada como regla de inclusión</b>: el Neto real contra la cuota de mercado salió negativo al probarla, así que no se activa</td><td><b>(Sin Verificar)</b></td></tr>
+<tr><td><b>Remates Portería</b></td><td>La señal más prometedora de las 3 — <b>H2H por rol</b> (correlación 0.24–0.29, progresión limpia en quintiles, sin ninguna inversión) — pero <b>misma conclusión que Tarjetas: tampoco implementada</b>, el Neto real contra cuota no la sostiene todavía</td><td><b>(Sin Verificar)</b></td></tr>
 <tr><td>Handicap Asiático</td><td>Muestra demasiado chica y no monótona para concluir (máximo n=47 por bucket, orden no consistente)</td><td><b>(Muestra Insuficiente)</b></td></tr>
 </tbody></table></div>
-<p><b>Por qué &quot;Sin Verificar&quot; es distinto de &quot;NO Recomendado&quot;:</b> BTTS SÍ tiene 520 predicciones con resultado real confirmado, y ese resultado muestra que el IC no discrimina — es un hallazgo negativo comprobado. Corners/Tarjetas/Remates Portería, en cambio, recién empezaron a tener un resultado real contra el cual comparar — desde el 14/10/2026 el proyecto guarda el conteo exacto de corners/tarjetas/remates de cada partido ya jugado (tabla <code>resultados_ctr</code>), algo que antes no existía (n=0). La primera lectura con esa muestra (n=132) no confirma que el IC calibre bien ni que falle de forma plana como BTTS — muestra, de hecho, una señal rara (el bucket intermedio 70–74% rinde peor que el más bajo) que hoy se lee como ruido de muestra chica, no como un hallazgo negativo firme. Se mantiene la etiqueta &quot;Sin Verificar&quot; hasta que la muestra crezca lo suficiente (meta interna: ~400 casos) para distinguir señal de ruido.</p>
-<p><b>Qué hacer con esto como apostador:</b> los IC de Corners/Tarjetas/Remates Portería y Handicap Asiático pueden seguir siendo útiles como referencia (se calculan con una fórmula real, no al azar — ver tabla de fórmulas IC arriba, e incluyen la desviación estándar del promedio para que se vea qué tan consistente es la muestra), pero no tienen el mismo respaldo de evidencia que 1X2, Doble Chance o 1.5 Goles. BTTS, en cambio, no debería pesar en una decisión de apuesta bajo ninguna circunstancia actual del modelo.</p>
+<p><b>Por qué Corners pasó de &quot;Sin Verificar&quot; a &quot;NO Recomendado&quot;:</b> la primera lectura (19/10/2026, n=132) todavía no alcanzaba para distinguir señal de ruido. Con la muestra ya en n=527 (2026-12-07) se probaron sistemáticamente las 8 formas más razonables de que el IC pudiera estar capturando algo real — ninguna lo sostuvo. Esto es distinto de Tarjetas/Remates Portería, donde sí apareció una correlación real vía H2H (0.22–0.29) — la diferencia es que esa señal, aun siendo real en el papel, <b>no generó Neto positivo</b> al probarla contra la cuota real del mercado (ver &quot;Hist.Cuota&quot; más abajo para el mismo tipo de chequeo aplicado a otros mercados) — por eso ninguna de las 2 se activó como regla todavía, y por eso quedan en &quot;Sin Verificar&quot; en vez de &quot;NO Recomendado&quot;: la puerta a una futura implementación sigue abierta si se encuentra una forma de capturar esa señal con Neto real positivo, cosa que no aplica para Corners (0 de 8 variantes mostró siquiera la correlación de partida).</p>
+<p><b>Qué hacer con esto como apostador:</b> los IC de Corners/Tarjetas/Remates Portería y Handicap Asiático pueden seguir siendo útiles como referencia (se calculan con una fórmula real, no al azar — ver tabla de fórmulas IC arriba, e incluyen la desviación estándar del promedio para que se vea qué tan consistente es la muestra), pero no tienen el mismo respaldo de evidencia que 1X2, Doble Chance o 1.5 Goles. BTTS y Corners, en cambio, no deberían pesar en una decisión de apuesta bajo ninguna circunstancia actual del modelo.</p>
 <hr>
 <h2>Condición Dinámica</h2>
 <p><b>Qué es:</b> Factor situacional (no estadístico) que altera el comportamiento esperado de un equipo en ese partido específico. Se evalúan antes de generar predicciones.</p>
@@ -961,7 +967,34 @@ prob_implicita = 1 / cuota</code></pre>
 <ul><li>Probabilidad implícita de la cuota: 100 / 1.85 = 54.1%</li><li>Umbral con margen: 54.1% + 5% = 59.1%</li><li>70% &gt; 59.1% → <b>tiene valor</b> → EV = (1.85 × 0.70) − 1 = +29.5%</li></ul>
 <p><b>Regla:</b> Una apuesta puede estar por encima del umbral de confianza (65%) y aun así tener EV negativo si la cuota es muy baja. Verificar siempre ambos.</p>
 <hr>
-<p class="glos-note"><i>Última actualización: 20/10/2026 — Agregar nuevos términos a medida que surjan en los análisis.</i></p></div>
+<h2>Cuota IC</h2>
+<p><b>Qué es:</b> la cuota que <i>representaría</i> la Confianza (IC) que el modelo le puso a una predicción, si esa confianza fuera en sí misma una cuota de bookmaker. Es un espejo del IC en el mismo lenguaje que la cuota real — permite comparar, de un vistazo, &quot;lo que el modelo cree&quot; contra &quot;lo que el mercado está pagando&quot; sin tener que convertir mentalmente un porcentaje a una cuota.</p>
+<p><b>Fórmula:</b> <code>Cuota IC = 100 / Confianza_%</code></p>
+<p><b>Ejemplo:</b> Confianza (IC) 62% → Cuota IC = 100 / 62 = <b>1.61</b>. Si la cuota real del bookmaker para ese mismo pick es 1.44, el modelo está siendo <i>menos</i> optimista que el mercado en términos de cuota equivalente (1.61 &gt; 1.44) — una pista visual rápida de que ese pick probablemente no tenga valor real, sin necesidad de mirar todavía el Edge o el Neto.</p>
+<p><b>No reemplaza a Edge/Neto</b> (ver &quot;Valor — Value Bet&quot; arriba) — esos ya hacen la resta matemática exacta contra el margen del bookmaker. Cuota IC es solo una forma más intuitiva de leer el IC al lado de la cuota real en la misma tabla, útil sobre todo para un vistazo rápido antes de entrar al detalle numérico.</p>
+<hr>
+<h2>Hist.Cuota — Calibración Real por Rango de Cuota</h2>
+<p><b>Qué es:</b> un tercer factor de decisión, agregado el 2026-12-10, independiente del IC del modelo y del Neto contra la cuota (que ya responden &quot;¿el modelo cree que hay valor?&quot; y &quot;¿ese valor supera el margen del bookmaker?&quot;). Hist.Cuota responde una pregunta distinta: <b>&quot;históricamente, cuando este mismo rango de cuota aparece en este mismo mercado, cuántas veces acertó el resultado real — sin importar qué confianza le haya puesto el modelo al pick&quot;</b>. Es un chequeo de qué tan confiable ha sido, en la práctica, <i>ese rango de cuota en sí mismo</i> para este mercado específico del proyecto.</p>
+<p><b>Dos versiones, lado a lado en cada fila de la tabla de predicciones:</b></p>
+<div style="overflow-x:auto"><table class="glos-table"><thead><tr>
+<th>Columna</th><th>Qué cuota usa</th><th>Qué pregunta responde</th>
+</tr></thead><tbody>
+<tr><td><b>Hist.Cuota (Bookmaker)</b></td><td>La cuota REAL cotizada por el bookmaker para ese pick</td><td>&quot;¿Este rango de cuota del mercado ha sido confiable en este mercado?&quot;</td></tr>
+<tr><td><b>Hist.Cuota (IC)</b></td><td>La Cuota IC (100/Confianza, ver sección arriba)</td><td>&quot;¿Cuando la confianza del modelo equivale a esta cuota implícita, cuánto acierta en realidad?&quot;</td></tr>
+</tbody></table></div>
+<p><b>Cómo se calcula:</b> se recorre todo el histórico del proyecto (partidos con <code>resultado_real</code> ya confirmado) agrupando cada predicción pasada por mercado y por rango de cuota (8 buckets: 1.00–1.29, 1.30–1.49, 1.50–1.74, 1.75–1.99, 2.00–2.49, 2.50–2.99, 3.00–3.99, 4.00+), y se calcula el % real de aciertos dentro de ese bucket. Se recalcula en cada corrida del reporte contra el historial completo — nunca es una tabla congelada.</p>
+<p><b>Ejemplo real (BTTS, cuota 1.30–1.49):</b> la cuota real de ese rango implica matemáticamente ~71% de probabilidad — pero Hist.Cuota (Bookmaker) muestra que el acierto real del proyecto en ese rango específico, para BTTS, es solo <b>58.4% (n=101)</b>. Es una señal de alerta adicional que ni el Edge ni el Neto capturan por sí solos: el cálculo matemático puede verse positivo y aun así estar parado sobre un rango de cuota que, históricamente, rindió peor de lo que la cuota implica.</p>
+<p><b>Cuándo mostrar &quot;s/dato&quot;:</b> si el mercado es Corners, Tarjetas o Remates Portería (no se pueden verificar contra el marcador de goles — necesitan el conteo real de córners/tarjetas/remates, guardado aparte en <code>resultados_ctr</code>), o si el bucket tiene muestra insuficiente (menos de 15 casos).</p>
+<p><b>Cómo usarlo:</b> no es un filtro duro que bloquee una apuesta por sí solo (a diferencia del piso mínimo de IC por mercado) — es una tercera lectura cualitativa a tener en cuenta, sobre todo cuando Hist.Cuota y el Neto matemático apuntan en direcciones opuestas.</p>
+<hr>
+<h2>ROI Histórico</h2>
+<p><b>Qué es:</b> a diferencia de &quot;Efectividad Global&quot; (ver arriba) y de &quot;Fiabilidad Real por Mercado&quot; (que miden % de aciertos), el ROI Histórico responde una pregunta más directa: <b>si alguien hubiera apostado un monto fijo (ej. $10.000) en cada apuesta de valor real que el proyecto recomendó, una por una en orden cronológico, ¿habría terminado ganando o perdiendo dinero de verdad?</b></p>
+<p><b>Qué cuenta como &quot;apuesta de valor real&quot; para esta simulación (las 3 reglas fijas, aplicadas juntas):</b></p>
+<ol><li>La predicción tenía <code>include=True</code> (el proyecto realmente la recomendó, no es solo un mercado de referencia).</li><li>Tenía cuota real registrada del bookmaker.</li><li>El IC efectivo superaba el piso mínimo de su mercado/liga, <b>y</b> el Neto contra la cuota real era de al menos +2 puntos porcentuales (no alcanza con que sea apenas positivo — un margen menor a eso es ruido de estimación, no ventaja real).</li><li><b>BTTS queda excluido siempre</b>, sin importar su IC — su hit rate real (62.2%) no varía con la confianza declarada, así que un IC alto ahí no es una señal confiable de nada.</li></ol>
+<p><b>Por qué puede no coincidir con el % de &quot;Efectividad Global&quot; del reporte:</b> son dos universos de medición distintos. Efectividad Global mide el <b>partido/combinada completa</b> (todas las patas de la combinada deben acertar para contar como acierto) sin exigir que haya cumplido las 3 reglas de arriba — el ROI Histórico mide <b>cada apuesta individual</b> que sí cumplió el filtro de valor real. Un ejemplo real del proyecto: 71.7% de Efectividad Global no corresponde a ningún número directo del ROI, porque miden cosas distintas — no es un error, es que responden dos preguntas distintas sobre los mismos datos.</p>
+<p><b>Qué mostró la simulación real del proyecto (corrida del 10/12/2026, apostando $10.000 por pick):</b> de 74 apuestas de valor real identificadas en todo el histórico, 52 acertaron y 22 fallaron (<b>71.2% de acierto</b>) — y esa tasa de acierto sí se tradujo en ganancia real: <b>+$67.400 de ganancia neta, ROI de +9.11%</b> sobre el total apostado. El detalle completo (banca acumulada, comparación partido por partido) vive en <code>output/ROI_HISTORICO.xlsx</code>, generado por la skill interna <code>roi-historico</code>.</p>
+<hr>
+<p class="glos-note"><i>Última actualización: 10/12/2026 — Agregar nuevos términos a medida que surjan en los análisis.</i></p></div>
 </main>
 
 <footer>
@@ -2294,7 +2327,7 @@ function cardBody(r) {
 
   if (r.predicciones && r.predicciones.length) {
     out += `<div style="overflow-x:auto"><table class="predtable"><thead><tr>
-      <th>Mercado</th><th>Predicción</th><th>Confianza</th><th>Cuota IC</th><th>Cuota Bookmaker</th>
+      <th>Mercado</th><th>Predicción</th><th>Confianza (IC)</th><th>Cuota IC</th><th class="th-cuota-real" title="La cuota REAL del bookmaker -- la única con la que se puede apostar y ganar dinero de verdad. Cuota IC es solo un espejo calculado del IC, no es apostable">⭐ Cuota Bookmaker</th>
       <th>Prob.</th><th>Incluir?</th><th>Edge</th><th>Neto</th><th>Hist.Cuota (Bookmaker)</th><th>Hist.Cuota (IC)</th><th>Resultado</th>
     </tr></thead><tbody>`;
     r.predicciones.forEach(p => {
@@ -2321,8 +2354,8 @@ function cardBody(r) {
         <td>${esc(marketDisplayName(p.mercado, p.include))}</td>
         <td>${esc(p.prediccion)}${p.valor_emergente ? '<span class="badge-emergente" title="IC>=75% y ya es +EV real (neto>=0) tras descontar el margen del mercado, aunque hoy no sea la apuesta recomendada del partido">⚡ Valor emergente</span>' : ''}</td>
         <td><span class="conf-pill ${confClass(p.confianza)}">${p.confianza}%</span></td>
-        <td title="Cuota implícita que representa la Confianza declarada (100/IC)">${p.cuota_ic ? p.cuota_ic.toFixed(2) : "—"}</td>
-        <td>${p.cuota ? p.cuota.toFixed(2) : "—"}</td>
+        <td title="Cuota implícita que representa la Confianza declarada (100/IC) -- NO es una cuota real, no se puede apostar con ella">${p.cuota_ic ? p.cuota_ic.toFixed(2) : "—"}</td>
+        <td class="cuota-real" title="Cuota REAL del bookmaker -- la que de verdad se paga si la apuesta se gana">${p.cuota ? p.cuota.toFixed(2) : "—"}</td>
         <td>${p.prob !== null ? p.prob + "%" : "—"}</td>
         <td>${p.include ? "Sí" : "No"}</td>
         <td class="${edgeCls}">${edgeTxt}</td>
